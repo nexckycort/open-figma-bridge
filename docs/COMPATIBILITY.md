@@ -1,26 +1,26 @@
-# Official tool coverage — documentation checked 2026-12-13
+# Official tool coverage (documentation checked 2026-12-13)
 
 Source: https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/
 
-The names are based on the published index. This is a clean-room independent implementation against the Plugin API, not a copy of Figma's internal code or a drop-in replacement of exact argument/response schemas. Status indicates code implemented, **not verified in a live Figma editor**. Open-file scope applies throughout.
+The names are based on the published index. This is a clean-room independent implementation against the Plugin API, not a copy of Figma's internal code or a drop-in replacement of exact argument/response schemas. Status indicates code implemented, **not verified in a live Figma editor**. Open-file scope applies throughout; `fileKey` is optional and verified only when the plugin can read it.
 
 | Official name | Coverage in this project |
 |---|---|
-| download_assets | Implemented: local render and raw source image paths; explicit default format, not each node's export presets. |
+| download_assets | Implemented: local files (optional `outputDir`), optional raw source images; explicit default format, not each node's export presets. |
 | export_video | Implemented: MP4 native export; compatible animated top-level frame only; size/time limits. |
-| get_code_connect_map | Partial: independent plugin-data mappings, not official service. |
+| get_code_connect_map | Partial: independent shared-plugin-data mappings, not the official service. |
 | get_code_connect_suggestions | Partial: component inventory for the agent to make suggestions. |
 | get_comments | Unavailable: no file-comment access through public Plugin API. |
 | get_context_for_code_connect | Partial: local component metadata, no official service. |
-| get_design_context | Implemented independently: bounded native tree, optional CSS and approximate HTML scaffold. No proprietary React/Tailwind generation. |
+| get_design_context | Implemented independently: compact visible-layer tree with defaults stripped, variable/style name dictionaries, optional native CSS and an approximate HTML/CSS scaffold block. No proprietary React/Tailwind generation (planned). |
 | get_figjam | Implemented: XML and optional single target screenshot. |
 | get_generative_plugin | Unavailable: no public source-management interface used. |
 | get_libraries | Partial: enabled library variable collections only. |
-| get_metadata | Implemented: pages or bounded XML tree. |
+| get_metadata | Implemented: XML outline of the selection or a node; page list when nothing is selected. |
 | get_motion_context | Partial: native beta animation data, not generated CSS or Motion snippets. |
 | get_screenshot | Implemented: inline PNG, first selected node or explicit ID. |
 | get_shader | Partial: available metadata and exposed properties, not source. |
-| get_variable_defs | Implemented: referenced local or accessible variables and styles, alias traversal. |
+| get_variable_defs | Implemented: `defs` name→value map resolved for the node's modes (colors as hex), plus variables, collections and styles with alias traversal. |
 | list_file_shaders | Partial: applied IDs and available metadata, not source/version archives. |
 | list_generative_plugins | Unavailable. |
 | list_shaders | Partial: available shader metadata, not full owned source library. |

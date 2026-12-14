@@ -1,12 +1,26 @@
-name: Build release binaries
+name: Release
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
+
 permissions:
   contents: read
+
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.13'
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -26,23 +40,46 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.3.13'
-      - run: bun build --compile --target=${{ matrix.target }} server/index.ts --outfile dist/${{ matrix.file }}
+      - run: bun install --frozen-lockfile
+      - run: bun build --compile --minify --target=${{ matrix.target }} server/index.ts --outfile dist/${{ matrix.file }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.file }}
           path: dist/${{ matrix.file }}
+
   plugin:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.3.13'
+      - run: bun install --frozen-lockfile
       - run: bun run build:plugin
+      - run: |
+          mkdir -p out/open-figma-bridge-plugin/dist
+          cp plugin/manifest.json out/open-figma-bridge-plugin/
+          cp plugin/dist/main.js plugin/dist/ui.html out/open-figma-bridge-plugin/dist/
+          cd out && zip -r ../open-figma-bridge-plugin.zip open-figma-bridge-plugin
       - uses: actions/upload-artifact@v4
         with:
-          name: figma-plugin
-          path: |
-            plugin/manifest.json
-            plugin/dist/main.js
-            plugin/dist/ui.html
+          name: open-figma-bridge-plugin.zip
+          path: open-figma-bridge-plugin.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, plugin]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - run: cd assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: assets/*
+          generate_release_notes: true
