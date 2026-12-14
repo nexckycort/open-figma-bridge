@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: canary # bun lint / bun fmt are canary-only
+          bun-version: latest # canary has no cross-compile runtimes to download
       - run: bun install --frozen-lockfile
       - run: bun run build:plugin # the server embeds the plugin files
       - run: bun build --compile --minify --target=${{ matrix.target }} server/index.ts --outfile dist/${{ matrix.file }}
