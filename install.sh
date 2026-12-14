@@ -4,15 +4,15 @@
 #   curl -fsSL https://raw.githubusercontent.com/nexckycort/open-figma-bridge/main/install.sh | bash
 #
 # Downloads the open-figma-bridge binary for this machine from GitHub Releases,
-# verifies it against the release's checksums.txt, installs it to ~/.local/bin
-# and runs `open-figma-bridge install`, which writes the Figma plugin files,
+# verifies it against the release's checksums.txt, installs it as ~/.local/bin/ofb
+# and runs `ofb install`, which writes the Figma plugin files,
 # creates the pairing token and registers the MCP server in Claude Code and
 # Codex when they are installed. No root, no sudo, no runtime dependencies.
 #
 # Environment:
 #   OFB_VERSION=v0.4.0     install this release instead of the latest
 #   OFB_INSTALL_DIR=DIR    binary directory (default ~/.local/bin)
-#   OFB_NO_SETUP=1         only install the binary; skip `open-figma-bridge install`
+#   OFB_NO_SETUP=1         only install the binary; skip `ofb install`
 #   OFB_NO_CLIENTS=1       do not register the MCP server in Claude Code / Codex
 #
 # Everything lives inside main(), called on the last line, so a partially
@@ -21,6 +21,7 @@ set -Eeuo pipefail
 
 REPO=nexckycort/open-figma-bridge
 NAME=open-figma-bridge
+CMD=ofb
 
 say() { printf '\033[1m==>\033[0m %s\n' "$*"; }
 die() {
@@ -86,20 +87,26 @@ main() {
 
   local dir=${OFB_INSTALL_DIR:-$HOME/.local/bin}
   mkdir -p "$dir"
-  install -m 0755 "$tmp/$asset" "$dir/$NAME"
+  local bin=$dir/$CMD
+  install -m 0755 "$tmp/$asset" "$bin"
   if [[ $os == macos ]]; then
     # Downloaded with curl, so no quarantine attribute; ad-hoc sign in case the
     # cross-compiled binary is rejected on Apple Silicon.
-    codesign --force --sign - "$dir/$NAME" >/dev/null 2>&1 || true
+    codesign --force --sign - "$bin" >/dev/null 2>&1 || true
   fi
-  say "Installed $dir/$NAME ($("$dir/$NAME" version 2>/dev/null | head -n1))"
+  # Releases up to v0.4.0 installed the binary under its long name: keep that
+  # path working for MCP clients registered with it.
+  if [[ -f $dir/$NAME && ! -L $dir/$NAME ]]; then
+    ln -sf "$CMD" "$dir/$NAME"
+  fi
+  say "Installed $bin ($("$bin" version 2>/dev/null | head -n1))"
 
   if [[ -z ${OFB_NO_SETUP:-} ]]; then
     local args=(install)
     [[ -n ${OFB_NO_CLIENTS:-} ]] && args+=(--no-clients)
-    say "Running $NAME ${args[*]}..."
+    say "Running $CMD ${args[*]}..."
     # stdin is the piped script under `curl | bash`: never let the binary read it.
-    "$dir/$NAME" "${args[@]}" </dev/null
+    "$bin" "${args[@]}" </dev/null
   fi
 
   # shellcheck disable=SC2016 # $PATH must stay literal in the suggested line

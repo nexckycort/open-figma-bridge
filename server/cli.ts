@@ -1,7 +1,16 @@
 // Command-line subcommands: install, upgrade, uninstall, token.
 // Without a subcommand the binary runs the MCP server over stdio.
 import { createHash } from 'node:crypto'
-import { chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises'
+import { realpathSync } from 'node:fs'
+import {
+  chmod,
+  lstat,
+  mkdir,
+  rename,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { loadToken, tokenPath } from './state.ts'
@@ -9,6 +18,8 @@ import { VERSION } from './version.ts'
 
 const REPO = 'nexckycort/open-figma-bridge'
 const MCP_NAME = 'figma-local'
+/** Short command name; release assets keep the long name. */
+export const CMD = 'ofb'
 
 const say = (msg: string) => console.log(`\x1b[1m==>\x1b[0m ${msg}`)
 
@@ -107,8 +118,26 @@ function registerClients() {
   }
 }
 
+/** Binaries installed before the rename are called open-figma-bridge: give them an `ofb` link. */
+async function linkShortName() {
+  if (!isCompiled() || process.platform === 'win32') return
+  const exe = realpathSync(process.execPath)
+  if (basename(exe) === CMD) return
+  const link = join(dirname(exe), CMD)
+  const exists = await lstat(link).then(
+    () => true,
+    () => false
+  )
+  if (exists) return
+  await symlink(exe, link).then(
+    () => say(`Linked ${link} → ${exe}`),
+    () => {}
+  )
+}
+
 async function install(args: string[]) {
   const token = await loadToken()
+  await linkShortName()
   const manifest = await writePlugin()
   say(`Plugin files written to ${dirname(manifest)}`)
   if (!args.includes('--no-clients')) registerClients()
@@ -119,11 +148,11 @@ Open Figma Bridge ${VERSION} is installed.
    ${manifest}
 2. Run "Open Figma Bridge" in your file and paste this pairing token once:
    ${token}
-   (saved in ${tokenPath()}; print it again with: open-figma-bridge token)
+   (saved in ${tokenPath()}; print it again with: ${CMD} token)
 3. Ask your agent to use the "${MCP_NAME}" MCP server.
 
 Other MCP clients: command = ${serverCommand().join(' ')}
-Update later with: open-figma-bridge upgrade`)
+Update later with: ${CMD} upgrade`)
 }
 
 async function uninstall() {
@@ -139,8 +168,10 @@ async function uninstall() {
   }
   await rm(dataDir(), { recursive: true, force: true })
   say(`Removed ${dataDir()}`)
+  const exe = realpathSync(process.execPath)
+  const files = new Set([process.execPath, exe, join(dirname(exe), CMD)])
   console.log(
-    `\nThe pairing token is kept in ${tokenPath()}. Delete the binary with:\n  rm ${process.execPath}`
+    `\nThe pairing token is kept in ${tokenPath()}. Delete the binary with:\n  rm -f ${[...files].join(' ')}`
   )
 }
 
@@ -197,14 +228,14 @@ async function upgrade(args: string[]) {
   if (flag('--check')) {
     console.log(
       newer
-        ? `Update available: ${VERSION} → ${tag}`
-        : `open-figma-bridge ${VERSION} is up to date (latest ${tag})`
+        ? `Update available: ${VERSION} → ${tag} (run: ${CMD} upgrade)`
+        : `${CMD} ${VERSION} is up to date (latest ${tag})`
     )
     return
   }
   if (!newer && !flag('--force')) {
     console.log(
-      `open-figma-bridge ${VERSION} is up to date (latest ${tag}). Use --force to reinstall.`
+      `${CMD} ${VERSION} is up to date (latest ${tag}). Use --force to reinstall.`
     )
     return
   }
@@ -228,7 +259,7 @@ async function upgrade(args: string[]) {
   if (expected !== actual) throw Error(`Checksum mismatch for ${asset}`)
 
   // Write next to the binary and rename over it: atomic on POSIX, and Windows allows renaming a running .exe.
-  const target = process.execPath
+  const target = realpathSync(process.execPath)
   const temp = `${target}.new`
   await writeFile(temp, bin)
   await chmod(temp, 0o755)
@@ -248,7 +279,7 @@ async function upgrade(args: string[]) {
 
 export const HELP = `Open Figma Bridge ${VERSION}: local MCP server (stdio) for Figma.
 
-Usage: open-figma-bridge [command]
+Usage: ${CMD} [command]
 
 Commands:
   (none)        run the MCP server over stdio (what MCP clients launch)
@@ -273,6 +304,7 @@ export async function runCli(argv: string[]): Promise<boolean> {
     case 'install':
       if (args.includes('--quiet')) {
         await loadToken()
+        await linkShortName()
         await writePlugin()
         if (!args.includes('--no-clients')) registerClients()
       } else {

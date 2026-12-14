@@ -1,6 +1,6 @@
 {
   "name": "open-figma-bridge",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Free, open-source local MCP server for Figma: read designs, export assets and edit files from any AI coding agent through a Figma plugin, without API tokens or rate limits.",
   "keywords": [

@@ -73,7 +73,7 @@ const html = template.replace('/*__SCRIPT__*/', () =>
   ui.replace(/<\/script/gi, '<\\/script')
 )
 await writeFile(new URL('ui.html', dist), html)
-// Embedded by the compiled server so `open-figma-bridge install` can write the plugin files.
+// Embedded by the compiled server so `ofb install` can write the plugin files.
 const manifest = await readFile(
   new URL('../plugin/manifest.json', import.meta.url),
   'utf8'

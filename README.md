@@ -29,8 +29,8 @@ curl -fsSL https://raw.githubusercontent.com/nexckycort/open-figma-bridge/main/i
 
 1. Downloads the latest release binary for your platform (x64 or arm64).
 2. Verifies it against `checksums.txt`.
-3. Installs it to `~/.local/bin/open-figma-bridge`.
-4. Runs `open-figma-bridge install`, which:
+3. Installs it to `~/.local/bin/ofb`.
+4. Runs `ofb install`, which:
    - writes the Figma plugin files to `~/.local/share/open-figma-bridge/plugin`,
    - creates the pairing token,
    - registers the `figma-local` MCP server in **Claude Code** and **Codex** if they are installed.
@@ -49,10 +49,10 @@ Installer options (environment variables):
 Everyday commands:
 
 ```sh
-open-figma-bridge token       # print the pairing token
-open-figma-bridge upgrade     # update to the latest release (verified with checksums.txt)
-open-figma-bridge install     # rewrite plugin files and client registrations
-open-figma-bridge uninstall   # remove registrations and plugin files
+ofb token       # print the pairing token
+ofb upgrade     # update to the latest release (verified with checksums.txt)
+ofb install     # rewrite plugin files and client registrations
+ofb uninstall   # remove registrations and plugin files
 ```
 
 **Windows:** download `open-figma-bridge-windows-x64.exe` from [Releases](https://github.com/nexckycort/open-figma-bridge/releases) and run `open-figma-bridge-windows-x64.exe install`.
@@ -63,7 +63,7 @@ open-figma-bridge uninstall   # remove registrations and plugin files
 {
   "mcpServers": {
     "figma-local": {
-      "command": "/home/you/.local/bin/open-figma-bridge",
+      "command": "/home/you/.local/bin/ofb",
       "args": []
     }
   }
@@ -78,7 +78,7 @@ In Figma Desktop, go to **Plugins → Development → Import plugin from manifes
 
 ### 3. Pair once
 
-Paste the token printed by the installer (or by `open-figma-bridge token`) into the plugin and press **Connect**. Pairing is a one-time step:
+Paste the token printed by the installer (or by `ofb token`) into the plugin and press **Connect**. Pairing is a one-time step:
 
 - The token persists across server restarts.
 - The plugin remembers it.
