@@ -17,73 +17,88 @@ MCP client ──stdio──▶ open-figma-bridge ──HTTP (127.0.0.1:3055, to
 
 ## Quick start
 
-### 1. Build
+### 1. Install
 
-You need [Bun](https://bun.sh). The project tracks the **canary** channel (`bun upgrade --canary`, or `mise install` with the included `mise.toml`), because `bun lint` and `bun fmt` are canary-only. The compiled executable then runs without Bun.
-
-```sh
-git clone https://github.com/nexckycort/open-figma-bridge.git
-cd open-figma-bridge
-bun install
-bun run build        # plugin/dist/* and dist/open-figma-bridge
-```
-
-Prebuilt binaries for Linux, macOS and Windows, plus a zipped plugin, are attached to [GitHub Releases](https://github.com/nexckycort/open-figma-bridge/releases) for tagged versions.
-
-### 2. Register the MCP server
-
-Claude Code:
+Linux and macOS:
 
 ```sh
-claude mcp add figma-local -- /absolute/path/open-figma-bridge/dist/open-figma-bridge
+curl -fsSL https://raw.githubusercontent.com/nexckycort/open-figma-bridge/main/install.sh | bash
 ```
 
-Codex:
+[`install.sh`](install.sh) does the following:
+
+1. Downloads the latest release binary for your platform (x64 or arm64).
+2. Verifies it against `checksums.txt`.
+3. Installs it to `~/.local/bin/open-figma-bridge`.
+4. Runs `open-figma-bridge install`, which:
+   - writes the Figma plugin files to `~/.local/share/open-figma-bridge/plugin`,
+   - creates the pairing token,
+   - registers the `figma-local` MCP server in **Claude Code** and **Codex** if they are installed.
+
+It never uses sudo.
+
+Installer options (environment variables):
+
+| Variable              | Effect                                                     |
+| --------------------- | ---------------------------------------------------------- |
+| `OFB_VERSION=v0.4.0`  | Installs that release instead of the latest.               |
+| `OFB_INSTALL_DIR=DIR` | Uses another binary directory.                             |
+| `OFB_NO_CLIENTS=1`    | Skips registering the MCP server in Claude Code and Codex. |
+| `OFB_NO_SETUP=1`      | Installs only the binary.                                  |
+
+Everyday commands:
 
 ```sh
-codex mcp add figma-local -- /absolute/path/open-figma-bridge/dist/open-figma-bridge
+open-figma-bridge token       # print the pairing token
+open-figma-bridge upgrade     # update to the latest release (verified with checksums.txt)
+open-figma-bridge install     # rewrite plugin files and client registrations
+open-figma-bridge uninstall   # remove registrations and plugin files
 ```
 
-Any other client:
+**Windows:** download `open-figma-bridge-windows-x64.exe` from [Releases](https://github.com/nexckycort/open-figma-bridge/releases) and run `open-figma-bridge-windows-x64.exe install`.
+
+**Other MCP clients:** use the installed binary as the command:
 
 ```json
 {
   "mcpServers": {
     "figma-local": {
-      "command": "/absolute/path/open-figma-bridge/dist/open-figma-bridge",
+      "command": "/home/you/.local/bin/open-figma-bridge",
       "args": []
     }
   }
 }
 ```
 
-During development you can run from source with `bun /absolute/path/open-figma-bridge/server/index.ts`.
-
 You can run several clients or sessions at once. The first process owns port 3055, and later processes forward their calls to it. If the owner exits, another process takes over automatically.
 
-### 3. Install the Figma plugin
+### 2. Load the plugin in Figma
 
-In Figma Desktop, go to **Plugins → Development → Import plugin from manifest…** and pick `plugin/manifest.json`. Then open your Design or FigJam file and run **Open Figma Bridge** from **Plugins → Development**.
+In Figma Desktop, go to **Plugins → Development → Import plugin from manifest…** and pick `~/.local/share/open-figma-bridge/plugin/manifest.json`. The installer prints the exact path. Then open your Design or FigJam file and run **Open Figma Bridge** from **Plugins → Development**.
 
-### 4. Pair once
+### 3. Pair once
 
-Print the pairing token:
-
-```sh
-cat ~/.open-figma-bridge/token
-# or: ./dist/open-figma-bridge --print-token
-# Windows PowerShell: Get-Content "$HOME\.open-figma-bridge\token"
-```
-
-Paste it into the plugin and press **Connect**. Pairing is a one-time step:
+Paste the token printed by the installer (or by `open-figma-bridge token`) into the plugin and press **Connect**. Pairing is a one-time step:
 
 - The token persists across server restarts.
 - The plugin remembers it.
 - The plugin reconnects on its own when the MCP client restarts.
 
-To rotate the token, delete the file and restart the server.
+To rotate the token, delete `~/.open-figma-bridge/token` and restart your MCP client.
 
-### 5. Use it
+### From source
+
+You need [Bun](https://bun.sh) canary (`bun upgrade --canary`, or `mise install` with the included `mise.toml`).
+
+```sh
+git clone https://github.com/nexckycort/open-figma-bridge.git
+cd open-figma-bridge
+bun install
+bun run build                       # plugin/dist/* and dist/open-figma-bridge
+./dist/open-figma-bridge install    # plugin files + client registration
+```
+
+### 4. Use it
 
 Select a frame and ask your agent, for example: _"Use figma-local to implement the selected frame: call get_design_context, get_screenshot and download_assets."_
 

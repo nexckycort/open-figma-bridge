@@ -77,7 +77,7 @@ jobs:
         with:
           path: assets
           merge-multiple: true
-      - run: cd assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - run: cd assets && sha256sum * > checksums.txt && cat checksums.txt
       - uses: softprops/action-gh-release@v2
         with:
           files: assets/*

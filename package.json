@@ -1,6 +1,6 @@
 {
   "name": "open-figma-bridge",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Free, open-source local MCP server for Figma: read designs, export assets and edit files from any AI coding agent through a Figma plugin, without API tokens or rate limits.",
   "keywords": [
@@ -29,7 +29,7 @@
     "build": "bun run build:plugin && bun run build:server",
     "fmt:fix": "bun fmt",
     "lint:fix": "bun lint --fix",
-    "tc": "tsc --noEmit && tsc -p tsconfig.plugin.json",
+    "tc": "bun run build:plugin && tsc --noEmit && tsc -p tsconfig.plugin.json",
     "test": "bun run build:plugin && bun test",
     "test:binary": "bun run build && bun scripts/test-binary.ts",
     "check": "bun fmt --check && bun lint --max-warnings=0 && bun run tc && bun run test"

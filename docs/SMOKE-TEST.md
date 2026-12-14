@@ -1,7 +1,8 @@
 # Live smoke test (not yet performed)
 
-Use a disposable Starter-plan Figma Design file with edit access and a frame containing text, image fill, variable binding, instance and nested auto layout. Import `plugin/manifest.json` as described in the README.
+Use a disposable Starter-plan Figma Design file with edit access and a frame containing text, image fill, variable binding, instance and nested auto layout. Install with `install.sh` and import `~/.local/share/open-figma-bridge/plugin/manifest.json` as described in the README.
 
+- [ ] Run `install.sh`: binary in `~/.local/bin`, plugin files written, `figma-local` registered in Claude Code and Codex.
 - [ ] Start the MCP client; verify `~/.open-figma-bridge/token` exists (mode 0600) and `get_bridge_status` reports disconnected.
 - [ ] Import the manifest: confirm Figma accepts `networkAccess` (IP with port, `devAllowedDomains`) and `enablePrivatePluginApi`.
 - [ ] Launch the plugin, pair with the token and verify connected status and file/selection display. Close and reopen the plugin: it must reconnect without asking for the token.

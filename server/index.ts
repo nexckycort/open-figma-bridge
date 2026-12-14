@@ -1,34 +1,15 @@
 import { createInterface } from 'node:readline'
 import { Bridge, HOST, type Args, type McpResult } from './bridge.ts'
+import { runCli } from './cli.ts'
 import { errorResult, execute, text } from './execute.ts'
 import { createMcpServer } from './mcp.ts'
 import { loadToken, tokenPath } from './state.ts'
 import { VERSION } from './version.ts'
 
-if (process.argv.includes('--version')) {
-  console.log(VERSION)
-  process.exit(0)
-}
-if (process.argv.includes('--help')) {
-  console.log(`Open Figma Bridge ${VERSION}: local MCP server (stdio) for Figma.
-
-Register it in your MCP client, e.g.  claude mcp add figma-local -- /path/to/open-figma-bridge
-Pairing token: ${tokenPath()}
-
-  --print-token   print the pairing token and exit
-  --version       print the version
-
-Environment: FIGMA_BRIDGE_PORT (default 3055), FIGMA_BRIDGE_STATE_DIR (default ~/.open-figma-bridge)`)
-  process.exit(0)
-}
+if (await runCli(process.argv.slice(2))) process.exit(0)
 
 const PORT = Number(process.env.FIGMA_BRIDGE_PORT || 3055)
 const log = (...args: unknown[]) => console.error('[figma-bridge]', ...args)
-
-if (process.argv.includes('--print-token')) {
-  console.log(await loadToken())
-  process.exit(0)
-}
 
 let token = await loadToken()
 let bridge: Bridge | null = null

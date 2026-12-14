@@ -12,5 +12,6 @@
     "allowImportingTsExtensions": true,
     "types": ["@figma/plugin-typings"]
   },
-  "include": ["plugin/**/*.ts"]
+  "include": ["plugin/**/*.ts"],
+  "exclude": ["plugin/dist"]
 }
