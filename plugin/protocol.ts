@@ -14,14 +14,14 @@ export const WRITE_TOOLS = [
   'delete_node',
   'move_node',
   'undo',
-];
+]
 
 export interface DocumentInfo {
-  name: string;
-  editorType: string;
-  page: { id: string; name: string };
-  selection: { id: string; name: string; type: string }[];
-  [key: string]: unknown;
+  name: string
+  editorType: string
+  page: { id: string; name: string }
+  selection: { id: string; name: string; type: string }[]
+  [key: string]: unknown
 }
 
 export type UiToMain =
@@ -29,9 +29,15 @@ export type UiToMain =
   | { type: 'permissions'; write: boolean }
   | { type: 'info' }
   | { type: 'load-token' }
-  | { type: 'save-token'; token: string };
+  | { type: 'save-token'; token: string }
 
 export type MainToUi =
   | { type: 'info'; document: DocumentInfo }
   | { type: 'token'; token: string }
-  | { type: 'result'; id: string; ok: boolean; result?: unknown; error?: string };
+  | {
+      type: 'result'
+      id: string
+      ok: boolean
+      result?: unknown
+      error?: string
+    }
