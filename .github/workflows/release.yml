@@ -22,6 +22,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - target: bun-linux-x64-baseline
@@ -40,6 +41,7 @@ jobs:
         with:
           bun-version: canary # bun lint / bun fmt are canary-only
       - run: bun install --frozen-lockfile
+      - run: bun run build:plugin # the server embeds the plugin files
       - run: bun build --compile --minify --target=${{ matrix.target }} server/index.ts --outfile dist/${{ matrix.file }}
       - uses: actions/upload-artifact@v5
         with:
