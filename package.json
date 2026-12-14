@@ -1,10 +1,27 @@
 {
   "name": "open-figma-bridge",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Independent local MCP bridge for Figma",
+  "description": "Free, open-source local MCP server for Figma: read designs, export assets and edit files from any AI coding agent through a Figma plugin, without API tokens or rate limits.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nexckycort/open-figma-bridge.git"
+  },
+  "homepage": "https://github.com/nexckycort/open-figma-bridge#readme",
+  "bugs": {
+    "url": "https://github.com/nexckycort/open-figma-bridge/issues"
+  },
+  "keywords": [
+    "figma",
+    "mcp",
+    "model-context-protocol",
+    "figma-plugin",
+    "design-to-code",
+    "ai",
+    "bun"
+  ],
   "scripts": {
     "start": "bun server/index.ts",
     "build:plugin": "bun scripts/build-ui.ts",
@@ -18,8 +35,9 @@
     "bun": ">=1.3.0"
   },
   "devDependencies": {
-    "typescript": "^5.8.3",
+    "@figma/plugin-typings": "^1.100.0",
+    "@types/bun": "^1.4.5",
     "@types/node": "^22.0.0",
-    "@figma/plugin-typings": "^1.100.0"
+    "typescript": "^5.8.3"
   }
 }
