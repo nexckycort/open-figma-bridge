@@ -1,0 +1,52 @@
+{
+  "ignorePatterns": [
+    "dist",
+    "plugin/dist",
+    "node_modules",
+    "bun.lock",
+    "*.tsbuildinfo"
+  ],
+  "plugins": ["eslint", "oxc", "unicorn", "typescript"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
+  "rules": {
+    "eslint/no-debugger": "error",
+    "eslint/no-duplicate-imports": "error",
+    "eslint/no-shadow": "warn",
+    "eslint/no-underscore-dangle": [
+      "warn",
+      {
+        "allow": ["__html__"]
+      }
+    ],
+    "typescript/array-type": [
+      "warn",
+      {
+        "default": "array"
+      }
+    ],
+    "typescript/consistent-type-assertions": [
+      "warn",
+      {
+        "assertionStyle": "as",
+        "objectLiteralTypeAssertions": "allow"
+      }
+    ],
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-extra-non-null-assertion": "error",
+    "typescript/no-wrapper-object-types": "error",
+    "oxc/no-map-spread": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    "eslint/no-await-in-loop": "off"
+  },
+  "options": {
+    "reportUnusedDisableDirectives": "error",
+    "typeAware": true,
+    "typeCheck": false
+  }
+}

@@ -2,42 +2,51 @@
   "name": "open-figma-bridge",
   "version": "0.3.0",
   "private": true,
-  "type": "module",
   "description": "Free, open-source local MCP server for Figma: read designs, export assets and edit files from any AI coding agent through a Figma plugin, without API tokens or rate limits.",
+  "keywords": [
+    "ai",
+    "bun",
+    "design-to-code",
+    "figma",
+    "figma-plugin",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "homepage": "https://github.com/nexckycort/open-figma-bridge#readme",
+  "bugs": {
+    "url": "https://github.com/nexckycort/open-figma-bridge/issues"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nexckycort/open-figma-bridge.git"
   },
-  "homepage": "https://github.com/nexckycort/open-figma-bridge#readme",
-  "bugs": {
-    "url": "https://github.com/nexckycort/open-figma-bridge/issues"
-  },
-  "keywords": [
-    "figma",
-    "mcp",
-    "model-context-protocol",
-    "figma-plugin",
-    "design-to-code",
-    "ai",
-    "bun"
-  ],
+  "type": "module",
   "scripts": {
     "start": "bun server/index.ts",
     "build:plugin": "bun scripts/build-ui.ts",
     "build:server": "bun scripts/build-server.ts",
     "build": "bun run build:plugin && bun run build:server",
-    "check": "tsc --noEmit && tsc -p tsconfig.plugin.json",
+    "fmt:fix": "bun fmt",
+    "lint:fix": "bun lint --fix",
+    "tc": "tsc --noEmit && tsc -p tsconfig.plugin.json",
     "test": "bun run build:plugin && bun test",
-    "test:binary": "bun run build && bun scripts/test-binary.ts"
-  },
-  "engines": {
-    "bun": ">=1.3.0"
+    "test:binary": "bun run build && bun scripts/test-binary.ts",
+    "check": "bun fmt --check && bun lint --max-warnings=0 && bun run tc && bun run test"
   },
   "devDependencies": {
-    "@figma/plugin-typings": "^1.100.0",
+    "@figma/plugin-typings": "^1.143.0",
     "@types/bun": "^1.4.5",
-    "@types/node": "^22.0.0",
-    "typescript": "^5.8.3"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  },
+  "devEngines": {
+    "runtime": [
+      {
+        "name": "bun",
+        "version": "^1.5.0-canary",
+        "onFail": "warn"
+      }
+    ]
   }
 }

@@ -82,6 +82,12 @@ This plan comes from a full code review of v0.2.0. Items marked ✅ ship in v0.3
   - ID normalisation.
   - Down-levelled bundle.
 
+### Tooling
+
+- ✅ **Bun canary everywhere.** The runtime, bundler, tests, `bun lint` (type-aware, `.oxlintrc.json`) and `bun fmt` (`.oxfmtrc.json`) all run on Bun canary, pinned through `mise.toml` and used in CI.
+- ✅ **TypeScript 7.** Used for type checking, and its `tsc` CLI lowers the plugin bundle to ES2017.
+- ✅ **One gate.** `bun run check` runs format, lint (zero warnings), types and tests.
+
 ### Docs
 
 - ✅ **README rewritten.**

@@ -1,0 +1,5 @@
+# git autocrlf=true converts LF to CRLF on Windows, which breaks bun fmt --check
+* text=auto eol=lf
+
+# Files not written by hand: GitHub collapses their diffs.
+bun.lock linguist-generated=true

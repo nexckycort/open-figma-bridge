@@ -19,7 +19,7 @@ MCP client ──stdio──▶ open-figma-bridge ──HTTP (127.0.0.1:3055, to
 
 ### 1. Build
 
-You need [Bun](https://bun.sh) 1.3 or newer. The compiled executable then runs without Bun.
+You need [Bun](https://bun.sh). The project tracks the **canary** channel (`bun upgrade --canary`, or `mise install` with the included `mise.toml`), because `bun lint` and `bun fmt` are canary-only. The compiled executable then runs without Bun.
 
 ```sh
 git clone https://github.com/nexckycort/open-figma-bridge.git
@@ -49,7 +49,10 @@ Any other client:
 ```json
 {
   "mcpServers": {
-    "figma-local": { "command": "/absolute/path/open-figma-bridge/dist/open-figma-bridge", "args": [] }
+    "figma-local": {
+      "command": "/absolute/path/open-figma-bridge/dist/open-figma-bridge",
+      "args": []
+    }
   }
 }
 ```
@@ -82,7 +85,7 @@ To rotate the token, delete the file and restart the server.
 
 ### 5. Use it
 
-Select a frame and ask your agent, for example: *"Use figma-local to implement the selected frame: call get_design_context, get_screenshot and download_assets."*
+Select a frame and ask your agent, for example: _"Use figma-local to implement the selected frame: call get_design_context, get_screenshot and download_assets."_
 
 Editing is off by default. Turn on **Allow edits to this file** in the plugin only when you want the agent to change the document.
 
@@ -93,26 +96,50 @@ The bridge offers tools in two groups:
 - **Official names:** tools with the same names as Figma's Dev Mode MCP server (see [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)).
 - **Local tools:** additional local helpers.
 
-| Tool | What it returns |
-|---|---|
-| `get_design_context` | Compact tree of the visible layers: layout, sizing, typography, paints, effects and component references, with default values removed. Also returns dictionaries of variable and style names, and an HTML/CSS scaffold as a separate block. Accepts `maxNodes` (default 200), `maxDepth` (default 8) and `includeHidden`. |
-| `get_metadata` | Sparse XML outline of the selection or of a node. With no selection, it lists the pages. |
-| `get_screenshot` | Inline PNG image (longest side clamped to `maxDimension`, default 2048 px). |
-| `get_variable_defs` | `defs` map of the form `{"color/primary": "#0D99FF", ...}`, resolved for the node's active modes, plus the full variable, collection and style records. |
-| `download_assets` | Exports nodes to SVG, PNG, JPG or PDF. Use `outputDir` to write straight into your project, and `includeRawImages` to also save the original bitmaps. |
-| `search_design_system`, `get_components`, `get_styles`, `get_design_tokens`, `get_libraries` | Lets the agent reuse your existing design system. |
-| `use_figma` | Structured, allowlisted edits (create, update, delete, move, select, clone) with `$ref` placeholders. Not arbitrary JavaScript. Batches are **not atomic**. |
-| `upload_assets`, `generate_diagram`, `save_file_version`, code-mapping tools, motion and shader tools | See the tool descriptions. |
+| Tool                                                                                                  | What it returns                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_design_context`                                                                                  | Compact tree of the visible layers: layout, sizing, typography, paints, effects and component references, with default values removed. Also returns dictionaries of variable and style names, and an HTML/CSS scaffold as a separate block. Accepts `maxNodes` (default 200), `maxDepth` (default 8) and `includeHidden`. |
+| `get_metadata`                                                                                        | Sparse XML outline of the selection or of a node. With no selection, it lists the pages.                                                                                                                                                                                                                                  |
+| `get_screenshot`                                                                                      | Inline PNG image (longest side clamped to `maxDimension`, default 2048 px).                                                                                                                                                                                                                                               |
+| `get_variable_defs`                                                                                   | `defs` map of the form `{"color/primary": "#0D99FF", ...}`, resolved for the node's active modes, plus the full variable, collection and style records.                                                                                                                                                                   |
+| `download_assets`                                                                                     | Exports nodes to SVG, PNG, JPG or PDF. Use `outputDir` to write straight into your project, and `includeRawImages` to also save the original bitmaps.                                                                                                                                                                     |
+| `search_design_system`, `get_components`, `get_styles`, `get_design_tokens`, `get_libraries`          | Lets the agent reuse your existing design system.                                                                                                                                                                                                                                                                         |
+| `use_figma`                                                                                           | Structured, allowlisted edits (create, update, delete, move, select, clone) with `$ref` placeholders. Not arbitrary JavaScript. Batches are **not atomic**.                                                                                                                                                               |
+| `upload_assets`, `generate_diagram`, `save_file_version`, code-mapping tools, motion and shader tools | See the tool descriptions.                                                                                                                                                                                                                                                                                                |
 
 Node IDs copied from Figma URLs work as they are (`node-id=123-456` and instance paths such as `I1-2;3-4`). `fileKey` is optional. The bridge always works on the file where the plugin runs. If the plugin can read the file key and it does not match, the call is rejected.
 
 Example `use_figma` batch:
 
 ```json
-{"operations":[
-  {"op":"create","type":"FRAME","ref":"card","props":{"name":"Card","layoutMode":"VERTICAL","itemSpacing":12,"paddingTop":16,"paddingLeft":16,"width":320,"height":160}},
-  {"op":"create","type":"TEXT","parentId":"$card","props":{"characters":"Hello Figma","fontSize":20,"fontName":{"family":"Inter","style":"Regular"}}}
-]}
+{
+  "operations": [
+    {
+      "op": "create",
+      "type": "FRAME",
+      "ref": "card",
+      "props": {
+        "name": "Card",
+        "layoutMode": "VERTICAL",
+        "itemSpacing": 12,
+        "paddingTop": 16,
+        "paddingLeft": 16,
+        "width": 320,
+        "height": 160
+      }
+    },
+    {
+      "op": "create",
+      "type": "TEXT",
+      "parentId": "$card",
+      "props": {
+        "characters": "Hello Figma",
+        "fontSize": 20,
+        "fontName": { "family": "Inter", "style": "Regular" }
+      }
+    }
+  ]
+}
 ```
 
 ## Linux and the browser
@@ -138,11 +165,16 @@ The server itself runs on Linux, macOS and Windows. In browsers, calls to `127.0
 
 ```sh
 bun install
-bun run check        # TypeScript: server, scripts, tests and plugin (official Figma typings)
+bun run check        # bun fmt --check + bun lint + tc + test (what CI runs)
+bun run fmt:fix      # bun fmt (config: .oxfmtrc.json)
+bun run lint:fix     # bun lint --fix (config: .oxlintrc.json, type-aware)
+bun run tc           # TypeScript 7 (tsgo): server, scripts, tests and plugin
 bun run test         # builds the plugin and runs bun:test
-bun run build        # plugin (lowered to ES2017) + standalone server
+bun run build        # plugin (lowered to ES2017 with tsc) + standalone server
 bun run test:binary  # MCP integration tests against the compiled executable
 ```
+
+Tooling: Bun canary for the runtime, bundler, tests, linter and formatter; TypeScript 7 for type checking and for down-levelling the plugin bundle.
 
 - `server/`: MCP over stdio (`mcp.ts`), loopback bridge with long polling and proxy mode (`bridge.ts`), tool schemas (`tools.ts`) and the HTML/CSS scaffold (`codegen.ts`).
 - `plugin/`: Figma sandbox (`main.ts`), UI iframe (`ui.ts`) and the shared protocol (`protocol.ts`).
@@ -150,7 +182,7 @@ bun run test:binary  # MCP integration tests against the compiled executable
   - `FIGMA_BRIDGE_PORT` (default 3055). The plugin and manifest use 3055; change `plugin/ui.ts` and `plugin/manifest.json` too if you change it.
   - `FIGMA_BRIDGE_STATE_DIR` (default `~/.open-figma-bridge`).
 
-CI runs the type checks and tests on Linux, macOS and Windows. Pushing a `v*` tag builds the release binaries and the plugin zip with SHA-256 checksums and publishes a GitHub Release.
+CI (Bun canary) runs format, lint, type checks and tests on Linux, macOS and Windows. Pushing a `v*` tag builds the release binaries and the plugin zip with SHA-256 checksums and publishes a GitHub Release.
 
 ## Status
 
