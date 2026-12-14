@@ -1,3 +1,39 @@
-<!doctype html><html><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}body{margin:0;padding:18px;font:12px/1.5 system-ui,sans-serif;background:var(--figma-color-bg,#fff);color:var(--figma-color-text,#171717)}h1{font-size:17px;margin:0 0 4px}p{margin:0 0 12px;color:var(--figma-color-text-secondary,#666)}label{display:block;font-weight:600;margin:10px 0 4px}input[type=password]{width:100%;padding:9px;border:1px solid var(--figma-color-border,#ccc);border-radius:6px;background:var(--figma-color-bg,#fff);color:inherit}button{border:1px solid var(--figma-color-border,#ccc);border-radius:6px;padding:8px 13px;color:inherit;background:var(--figma-color-bg,#fff);cursor:pointer}button.primary{background:#1769dc;color:#fff;border-color:#1769dc}button:disabled{opacity:.45;cursor:default}.buttons{display:flex;gap:8px;margin:10px 0}.good{color:var(--figma-color-text-success,#168046)}.bad{color:var(--figma-color-text-secondary,#666)}.panel{border:1px solid var(--figma-color-border,#ddd);border-radius:8px;padding:10px;margin:10px 0;overflow-wrap:anywhere}.small{font-size:11px}.check{display:flex;gap:8px;align-items:center;font-weight:500}code{font-size:11px;overflow-wrap:anywhere}#status{overflow-wrap:anywhere}
-</style></head><body><h1>Open Figma Bridge</h1><p>Independent · Local MCP · No telemetry</p><div id="status" role="status">Disconnected</div><label for="token">Pairing token</label><input id="token" type="password" placeholder="Paste token from local server" autocomplete="off"><div class="buttons"><button class="primary" id="connect">Connect</button><button id="disconnect">Disconnect</button></div><div class="panel"><strong id="file">—</strong><div class="small" id="selection">No selection</div><div class="small">Completed requests: <span id="count">0</span></div></div><label class="check"><input type="checkbox" id="write"> Allow edits to this file</label><p class="small">Read-only by default. Only enable edits for trusted agents. Keep this plugin running.</p><code>127.0.0.1:3055</code><script>/*__SCRIPT__*/</script></body></html>
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font:12px/1.5 system-ui,sans-serif;background:var(--figma-color-bg,#fff);color:var(--figma-color-text,#171717)}
+h1{font-size:16px;margin:0 0 2px}
+p{margin:0 0 10px;color:var(--figma-color-text-secondary,#666)}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input[type=password]{width:100%;padding:8px;border:1px solid var(--figma-color-border,#ccc);border-radius:6px;background:var(--figma-color-bg,#fff);color:inherit}
+button{border:1px solid var(--figma-color-border,#ccc);border-radius:6px;padding:7px 12px;color:inherit;background:var(--figma-color-bg,#fff);cursor:pointer}
+button.primary{background:var(--figma-color-bg-brand,#0d99ff);color:var(--figma-color-text-onbrand,#fff);border-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+.buttons{display:flex;gap:8px;margin:10px 0}
+.good{color:var(--figma-color-text-success,#168046)}
+.warn{color:var(--figma-color-text-warning,#a16207)}
+.bad{color:var(--figma-color-text-secondary,#666)}
+.panel{border:1px solid var(--figma-color-border,#ddd);border-radius:8px;padding:10px;margin:10px 0;overflow-wrap:anywhere}
+.small{font-size:11px}
+.check{display:flex;gap:8px;align-items:center;font-weight:500}
+code{font-size:11px;overflow-wrap:anywhere;color:var(--figma-color-text-secondary,#666)}
+#status{overflow-wrap:anywhere;min-height:18px}
+</style>
+</head>
+<body>
+<h1>Open Figma Bridge</h1>
+<p>Free · open source · local MCP · no telemetry</p>
+<div id="status" role="status" class="bad">Disconnected</div>
+<label for="token">Pairing token</label>
+<input id="token" type="password" placeholder="Contents of ~/.open-figma-bridge/token" autocomplete="off" spellcheck="false">
+<div class="buttons"><button class="primary" id="connect">Connect</button><button id="disconnect">Disconnect</button></div>
+<div class="panel"><strong id="file">—</strong><div class="small" id="selection">No selection</div><div class="small">Completed requests: <span id="count">0</span></div></div>
+<label class="check"><input type="checkbox" id="write"> Allow edits to this file</label>
+<p class="small">Read-only by default. Only enable edits for agents you trust. Keep this plugin open while you work; the token is remembered and the bridge reconnects automatically.</p>
+<code id="endpoint"></code>
+<script>/*__SCRIPT__*/</script>
+</body>
+</html>
