@@ -76,6 +76,11 @@ You can run several clients or sessions at once. The first process owns port 305
 
 In Figma Desktop, go to **Plugins → Development → Import plugin from manifest…** and pick `~/.local/share/open-figma-bridge/plugin/manifest.json`. The installer prints the exact path. Then open your Design or FigJam file and run **Open Figma Bridge** from **Plugins → Development**.
 
+**No Figma Desktop?** Figma only lets you import development plugins in the desktop app (macOS and Windows). Your options:
+
+- **Linux:** the unofficial [figma-linux](https://flathub.org/apps/io.github.Figma_Linux.figma_linux) client (`flatpak install flathub io.github.Figma_Linux.figma_linux`, or `figma-linux-bin` on the AUR) has a **Plugins → Development** menu.
+- **Browser:** the plugin has to be published to Figma Community first. Chrome then asks once to allow figma.com to reach the local network (`127.0.0.1:3055`). Accept that prompt.
+
 ### 3. Pair once
 
 Paste the token printed by the installer (or by `ofb token`) into the plugin and press **Connect**. Pairing is a one-time step:
